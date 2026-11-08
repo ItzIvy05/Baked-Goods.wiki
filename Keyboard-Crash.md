@@ -26,7 +26,6 @@ None of these mods are broken. They only make the game's own missing check matte
 ## How Baked Goods fixes it
 Before each keyboard read, Baked Goods marks all 10 slots as empty. After Windows answers, the game only gets the slots Windows actually filled, and only key numbers that fit its 256-key table.
 
-Rever Engineering (My nemesis and a new addiction I found with the help of the RE Discord and Fellix.
 Function | 1.5.97 (SE id) | 1.6.1170 and 1.7.104 				(AE id)
 -- | -- | --
 BSWin32KeyboardDevice::Process | 67472 | 68782
