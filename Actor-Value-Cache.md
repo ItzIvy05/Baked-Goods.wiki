@@ -10,3 +10,9 @@ Skyrim can crash while it updates the magic effects on an NPC or creature. It ha
   <code>The crashing thread is a worker thread (BSJobs::JobThread) that updates actors' combat and magic, not the main thread. That is normal for this crash.</code>
 </p>
 
+## What is going on
+Every NPC and creature keeps a small cache of its base actor values: health, magicka, stamina, skills and so on. The cache is two lists side by side. One says which actor values are in the cache, the other holds the numbers.
+
+When the game resets an actor, it empties that cache in two steps. First it frees the list of numbers. Then it clears the list of which values are cached. The first step is protected by a lock. The second step happens after the lock has already been released.
+
+Magic effects are updated on a separate worker thread. If that thread needs one of the actor's base values in the short gap between those two steps, it finds no numbers, works the value out again and tries to store it. The other list still says that value is cached, so the game writes the new number straight into the list of numbers, which no longer exists. That write crashes the game.
