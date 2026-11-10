@@ -16,3 +16,9 @@ Every NPC and creature keeps a small cache of its base actor values: health, mag
 When the game resets an actor, it empties that cache in two steps. First it frees the list of numbers. Then it clears the list of which values are cached. The first step is protected by a lock. The second step happens after the lock has already been released.
 
 Magic effects are updated on a separate worker thread. If that thread needs one of the actor's base values in the short gap between those two steps, it finds no numbers, works the value out again and tries to store it. The other list still says that value is cached, so the game writes the new number straight into the list of numbers, which no longer exists. That write crashes the game.
+
+## When it happens and why it happens?
+* Scripts that call Reset() on an NPC or creature that is loaded nearby, for example respawn or cleanup scripts.
+* Quests starting or stopping, when their aliases reset the actors they hold.
+* Dead actors respawning when their cell resets.
+* Actors with magic effects that read their actor values all the time, for example abilities that change health, magicka or stamina. They ask more often, so they are more likely to land in the gap.
