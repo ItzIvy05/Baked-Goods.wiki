@@ -1,5 +1,3 @@
-# Warp Crash (MovementMessageWarpToLocation)
-
 ## In short
 When you trade with a follower, Skyrim strips the enchantments from everything the follower is wearing and never puts them back. The gear stays on, but its effects are gone. Most players notice it on backpacks: the follower's carry weight goes up when you give them the backpack, then drops back to their base value the next time you move an item.
 
