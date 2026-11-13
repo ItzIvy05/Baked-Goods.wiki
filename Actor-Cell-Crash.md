@@ -34,7 +34,7 @@ What it does not fix
   2. SE: 18520 / 13209 / 12880 
 
 
-## Rever Engineering (My nemesis and a new addiction I found with the help of the RE Discord and Fellix.)
+## Reverse Engineering (My nemesis and a new addiction I found with the help of the RE Discord and Fellix.)
 Baked Goods hooks the call at +0x179 / +0x1AB with a write_call<5> and runs the gate (13163 / 13308) on the cell that is actually passed. 
 QueuedReference, QueuedActor, QueuedCharacter, QueuedPlayer and QueuedTree loads all go through this one function. 
 <img src="https://github.com/user-attachments/assets/e2d42e28-cd18-4608-ae34-451b9c983c37" width="100%" />
