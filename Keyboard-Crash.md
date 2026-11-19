@@ -10,10 +10,6 @@ Skyrim can crash while it reads the keyboard. It happens most often right after 
 Every frame, Skyrim asks Windows (DirectInput) for up to 10 new key presses and releases. It keeps them in a small 10-slot buffer.
 The bug: the game never checks whether Windows actually answered. If the keyboard was not available at that moment, for example because the window had just lost focus, Windows answers with nothing, but the game still goes through all 10 slots. Slots that were never filled hold leftover junk from memory. The game uses that junk as a key number, the number is far outside the 256 key table, and the game crashes.
 
-## What is going on
-NPC and creature models load in the background. When a model is ready, the game attaches it to the cell the actor is standing in.
-To do that, the game reads the actor's cell twice: once to check that the cell is ready, and again a moment later to attach the model. The actor's cell is updated by other threads without any lock. If the actor crosses into a new cell in that tiny gap, the second read lands in the moment where the actor is between cells and its cell is empty. The game then tries to attach the model to "no cell" and crashes.
-The game already knows the cell can be empty here: it checks for that right after the attach. It just does not check before.
 
 ## When it happens and what makes it more likely
 * Alt-tab, or clicking another window or monitor.
