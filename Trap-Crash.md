@@ -1,4 +1,4 @@
-# Warp Crash (MovementMessageWarpToLocation)
+# Trap Crash (TESTrapListener)
 
 Skyrim can crash when a trap's collision is removed while the game still remembers someone standing in it. Baked Goods fixes it with the bTrapListenerFix option, which is on by default.
 
