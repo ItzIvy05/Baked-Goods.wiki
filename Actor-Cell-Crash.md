@@ -14,8 +14,14 @@ Skyrim can crash when an NPC or creature finishes loading its model just as it w
 
 ## What is going on
 NPC and creature models load in the background. When a model is ready, the game attaches it to the cell the actor is standing in.
+
 To do that, the game reads the actor's cell twice: once to check that the cell is ready, and again a moment later to attach the model. The actor's cell is updated by other threads without any lock. If the actor crosses into a new cell in that tiny gap, the second read lands in the moment where the actor is between cells and its cell is empty. The game then tries to attach the model to "no cell" and crashes.
+
 The game already knows the cell can be empty here: it checks for that right after the attach. It just does not check before.
+
+Crash 2 happens a step later in the same attach. If the actor has no model attached at that point, the game queues it to load again and counts it in its cell. That is one more read of the actor's cell. If the actor has crossed into a cell that is not loaded, there is nothing to count in, and the game crashes. In both logs this was found in, the cell that was checked and the cell that crashed were two different cells.
+
+The game knows this one too: it checks for a missing cell when it counts back down. It just does not check when it counts up.
 
 ## When it happens and what makes it more likely
 * Actors walking or running across cell borders while their model is still loading: wildlife, patrols, followers catching up, horses.
@@ -47,5 +53,14 @@ Function | 1.5.97 (SE id) | 1.6.1170 and 1.7.104 				(AE id)
 Queued reference attach 3D 				(hooked) | 12880 | 13023
 TES::sub, attaches the 3D 				to the cell | 13209 | 13355
 Cell attach gate (is the 				cell ready?) | 13163 | 13308
-Cell 3D builder (crash 				site) | 18520 | 18978
+Cell 3D builder (crash 1) | 18520 | 18978
 Hook: the call to TES::sub | 12880+0x179 | 13023+0x1AB
+Queue reference load 				(hooked) | 12910 | 13057
+Queued from the attach | 19315+0x168 | 19742+0x168
+queuedRefCount++ (crash 2) | 18672 | 19151
+criticalQueuedRefCount++ | 18675 | 19155
+queuedDistantRefCount++ | 18677 | 19159
+queuedRefCount--, checks 				loadedData | 18673 | 19152
+Hook: queuedRefCount++ | 12910+0x3AD | 13057+0x347
+Hook: 				criticalQueuedRefCount++ | 12910+0x3C2 | 13057+0x35C
+Hook: 				queuedDistantRefCount++ | 12910+0x3DA | 13057+0x374
